@@ -1,19 +1,19 @@
 import { useEffect } from 'react';
+import { useFocusTrap }   from '../../hooks/useFocusTrap';
+import { useScrollLock }  from '../../hooks/useScrollLock';
 import styles from './Modal.module.css';
 
 // Modal stays in the DOM at all times — removing it on close would
 // kill the CSS exit animation before it plays
 export default function Modal({ isOpen, onClose, title, children }) {
+  const containerRef = useFocusTrap(isOpen);
+  useScrollLock(isOpen);
 
-  // Close on ESC key — listener is added only while modal is open,
-  // and cleaned up when it closes or the component unmounts
   useEffect(() => {
     if (!isOpen) return;
-
     function handleKeyDown(e) {
       if (e.key === 'Escape') onClose();
     }
-
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
@@ -27,6 +27,7 @@ export default function Modal({ isOpen, onClose, title, children }) {
       aria-label={title}
     >
       <div
+        ref={containerRef}
         className={`${styles.modal} ${isOpen ? styles.modalOpen : ''}`}
         onClick={e => e.stopPropagation()}
       >
