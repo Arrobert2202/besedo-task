@@ -3,8 +3,6 @@ import { useFocusTrap }   from '../../hooks/useFocusTrap';
 import { useScrollLock }  from '../../hooks/useScrollLock';
 import styles from './Modal.module.css';
 
-// Modal stays in the DOM at all times — removing it on close would
-// kill the CSS exit animation before it plays
 export default function Modal({ isOpen, onClose, title, children }) {
   const containerRef = useFocusTrap(isOpen);
   useScrollLock(isOpen);
@@ -25,6 +23,7 @@ export default function Modal({ isOpen, onClose, title, children }) {
       aria-modal="true"
       role="dialog"
       aria-label={title}
+      aria-hidden={!isOpen}
     >
       <div
         ref={containerRef}

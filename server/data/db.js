@@ -29,7 +29,6 @@ function generateRecord(id) {
   const lastName  = lastNames[Math.floor(Math.random() * lastNames.length)];
 
   const startYear  = Math.floor(Math.random() * 10) + 2015;
-  // padStart ensures single-digit months/days are zero-padded (e.g. "03" not "3")
   const startMonth = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
   const startDay   = String(Math.floor(Math.random() * 28) + 1).padStart(2, '0');
 
@@ -51,7 +50,7 @@ let records = Array.from({ length: 200 }, (_, i) => generateRecord(i + 1));
 // Start at 201 so it never collides with a seeded record ID
 let nextId = 201;
 
-const getAll  = ()       => records;
+const getAll  = ()       => [...records];
 const getById = (id)     => records.find(r => r.id === id);
 
 const create  = (data)   => {

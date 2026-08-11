@@ -22,7 +22,6 @@ export function useRecords() {
     } catch (err) {
       setError(err.message);
     } finally {
-      // finally runs whether the fetch succeeded or failed
       setLoading(false);
     }
   }, []);

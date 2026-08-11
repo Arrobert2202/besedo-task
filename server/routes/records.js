@@ -16,12 +16,11 @@ function validateRecord(data) {
     errors.position = 'Position is required.';
   if (!data.status || data.status.trim() === '')
     errors.status = 'Status is required.';
-  if (!data.salary || isNaN(Number(data.salary)))
-    errors.salary = 'A valid salary is required.';
+  if (!data.salary || isNaN(Number(data.salary)) || Number(data.salary) <= 0)
+    errors.salary = 'A valid positive salary is required.';
   if (!data.startDate || data.startDate.trim() === '')
     errors.startDate = 'Start date is required.';
 
-  // Returns an empty object if valid — callers check Object.keys(errors).length
   return errors;
 }
 
@@ -32,6 +31,7 @@ router.get('/', (req, res) => {
 router.get('/:id', (req, res) => {
   // Radix 10 explicitly prevents octal parsing (e.g. "010" → 8 in some engines)
   const id     = parseInt(req.params.id, 10);
+  if (isNaN(id)) return res.status(400).json({ message: 'Invalid ID.' });
   const record = db.getById(id);
 
   if (!record) {
@@ -56,6 +56,7 @@ router.post('/', (req, res) => {
 
 router.put('/:id', (req, res) => {
   const id     = parseInt(req.params.id, 10);
+  if (isNaN(id)) return res.status(400).json({ message: 'Invalid ID.' });
   const errors = validateRecord(req.body);
 
   if (Object.keys(errors).length > 0) {
@@ -73,6 +74,7 @@ router.put('/:id', (req, res) => {
 
 router.delete('/:id', (req, res) => {
   const id      = parseInt(req.params.id, 10);
+  if (isNaN(id)) return res.status(400).json({ message: 'Invalid ID.' });
   const deleted = db.remove(id);
 
   if (!deleted) {

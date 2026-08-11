@@ -49,10 +49,9 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
     }));
   }
 
-  // useMemo caches the result and only recomputes when dependencies change,
-  // avoiding unnecessary re-filtering on unrelated renders
+  // avoid re-filtering on every render
   const displayedRecords = useMemo(() => {
-    // Shallow copy — never sort or filter the original array in place
+    // don't mutate the prop
     let result = [...records];
 
     if (searchQuery.trim()) {
@@ -128,6 +127,11 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
                   key={col.key}
                   className={`${styles.th} ${sortConfig.key === col.key ? styles.thSorted : ''}`}
                   onClick={() => handleSort(col.key)}
+                  aria-sort={
+                    sortConfig.key === col.key
+                      ? sortConfig.direction === 'asc' ? 'ascending' : 'descending'
+                      : 'none'
+                  }
                 >
                   <span className={styles.thInner}>
                     {col.label}
@@ -165,6 +169,7 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
                         id={`edit-btn-${record.id}`}
                         className={styles.editBtn}
                         onClick={() => onEdit(record)}
+                        aria-label={`Edit ${record.firstName} ${record.lastName}`}
                       >
                         Edit
                       </button>
@@ -172,6 +177,7 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
                         id={`delete-btn-${record.id}`}
                         className={styles.deleteBtn}
                         onClick={() => onDelete(record)}
+                        aria-label={`Delete ${record.firstName} ${record.lastName}`}
                       >
                         Delete
                       </button>
