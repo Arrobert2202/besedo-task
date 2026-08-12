@@ -20,16 +20,14 @@ function StatusBadge({ status }) {
     'On Leave': styles.badgeOnLeave,
   };
   return (
-    <span className={`${styles.badge} ${classMap[status] || ''}`}>
+    <span className={`${styles.badge} ${classMap[status] ?? ''}`}>
       {status}
     </span>
   );
 }
 
 function SortIcon({ colKey, sortConfig }) {
-  if (sortConfig.key !== colKey) {
-    return <span className={styles.sortInactive}>⇅</span>;
-  }
+  if (sortConfig.key !== colKey) return <span className={styles.sortInactive}>⇅</span>;
   return (
     <span className={styles.sortActive}>
       {sortConfig.direction === 'asc' ? '↑' : '↓'}
@@ -37,21 +35,28 @@ function SortIcon({ colKey, sortConfig }) {
   );
 }
 
+/**
+ * Displays a sortable and filterable table of employee records.
+ * Adapts to a card-based layout on smaller screens.
+ * 
+ * @param {Object} props
+ * @param {Array<Object>} props.records - The list of employee records to display.
+ * @param {Function} props.onAdd - Callback invoked when a user clicks Add.
+ * @param {Function} props.onEdit - Callback invoked when a user clicks Edit on a record.
+ * @param {Function} props.onDelete - Callback invoked when a user clicks Delete on a record.
+ */
 export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortConfig, setSortConfig]   = useState({ key: 'id', direction: 'asc' });
+  const [sortConfig,  setSortConfig]  = useState({ key: 'id', direction: 'asc' });
 
   function handleSort(key) {
-    // Same column clicked → flip direction. New column → default to ascending.
     setSortConfig(prev => ({
       key,
       direction: prev.key === key && prev.direction === 'asc' ? 'desc' : 'asc',
     }));
   }
 
-  // avoid re-filtering on every render
   const displayedRecords = useMemo(() => {
-    // don't mutate the prop
     let result = [...records];
 
     if (searchQuery.trim()) {
@@ -71,7 +76,6 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
         return sortConfig.direction === 'asc' ? aVal - bVal : bVal - aVal;
       }
 
-      // localeCompare handles accented characters and case correctly
       const cmp = String(aVal).localeCompare(String(bVal));
       return sortConfig.direction === 'asc' ? cmp : -cmp;
     });
@@ -82,7 +86,6 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
   return (
     <div className={styles.page}>
 
-      {/* Header */}
       <div className={styles.header}>
         <div>
           <h1 className={styles.title}>Employee Records</h1>
@@ -95,14 +98,13 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
         </button>
       </div>
 
-      {/* Search */}
       <div className={styles.searchBar}>
         <span className={styles.searchIcon}>⌕</span>
         <input
           id="search-input"
           type="text"
           className={styles.searchInput}
-          placeholder="Search by name, email, department, status..."
+          placeholder="Search by name, email, department, status…"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
         />
@@ -117,7 +119,61 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
         )}
       </div>
 
-      {/* Table */}
+      {/* Card layout — shown on mobile via CSS, hidden on larger screens */}
+      <div className={styles.cardList}>
+        {displayedRecords.length === 0 ? (
+          <p className={styles.noResults}>No records match &quot;{searchQuery}&quot;</p>
+        ) : (
+          displayedRecords.map(record => (
+            <div key={record.id} className={styles.card}>
+              <div className={styles.cardName}>{record.firstName} {record.lastName}</div>
+              <div className={styles.cardEmail}>{record.email}</div>
+              <div className={styles.cardMeta}>
+                <div className={styles.cardMetaItem}>
+                  <span className={styles.cardMetaLabel}>Department</span>
+                  <span className={styles.cardMetaValue}>{record.department}</span>
+                </div>
+                <div className={styles.cardMetaItem}>
+                  <span className={styles.cardMetaLabel}>Position</span>
+                  <span className={styles.cardMetaValue}>{record.position}</span>
+                </div>
+                <div className={styles.cardMetaItem}>
+                  <span className={styles.cardMetaLabel}>Salary</span>
+                  <span className={styles.cardMetaValue}>${record.salary.toLocaleString()}</span>
+                </div>
+                <div className={styles.cardMetaItem}>
+                  <span className={styles.cardMetaLabel}>Start Date</span>
+                  <span className={styles.cardMetaValue}>{record.startDate}</span>
+                </div>
+                <div className={`${styles.cardMetaItem} ${styles.cardMetaWide}`}>
+                  <span className={styles.cardMetaLabel}>Status</span>
+                  <span className={styles.cardMetaValue}>
+                    <StatusBadge status={record.status} />
+                  </span>
+                </div>
+              </div>
+              <div className={styles.cardActions}>
+                <button
+                  className={styles.editBtn}
+                  onClick={() => onEdit(record)}
+                  aria-label={`Edit ${record.firstName} ${record.lastName}`}
+                >
+                  Edit
+                </button>
+                <button
+                  className={styles.deleteBtn}
+                  onClick={() => onDelete(record)}
+                  aria-label={`Delete ${record.firstName} ${record.lastName}`}
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Full table — hidden on mobile via CSS, shown on larger screens */}
       <div className={styles.tableContainer}>
         <table className={styles.table}>
           <thead>
@@ -158,9 +214,7 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
                   <td className={`${styles.td} ${styles.email}`}>{record.email}</td>
                   <td className={styles.td}>{record.department}</td>
                   <td className={styles.td}>{record.position}</td>
-                  <td className={styles.td}>
-                    <StatusBadge status={record.status} />
-                  </td>
+                  <td className={styles.td}><StatusBadge status={record.status} /></td>
                   <td className={styles.td}>${record.salary.toLocaleString()}</td>
                   <td className={styles.td}>{record.startDate}</td>
                   <td className={styles.tdActions}>
@@ -189,6 +243,7 @@ export default function RecordsTable({ records, onAdd, onEdit, onDelete }) {
           </tbody>
         </table>
       </div>
+
     </div>
   );
 }

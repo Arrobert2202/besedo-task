@@ -114,7 +114,8 @@
 
 .table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.875rem;
 }
 
@@ -278,4 +279,97 @@
   padding: 3rem 1rem;
   color: var(--text-muted);
   font-size: 0.9rem;
+}
+
+/* Hidden on desktop, shown on mobile via the media query above */
+.cardList {
+  display: none;
+}
+
+/* ── Responsive: Mobile (≤ 640px) ── */
+@media (max-width: 640px) {
+  /* Hide the full table on mobile */
+  .tableContainer {
+    display: none;
+  }
+
+  /* Card list container */
+  .cardList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  /* Individual record card */
+  .card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .cardName {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .cardEmail {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    word-break: break-all;
+  }
+
+  .cardMeta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+    margin-top: 0.25rem;
+  }
+
+  /* Status spans both columns so the badge doesn't get squashed */
+  .cardMetaWide {
+    grid-column: 1 / -1;
+  }
+
+  .cardMetaItem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .cardMetaLabel {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+  }
+
+  .cardMetaValue {
+    color: var(--text-primary);
+    font-size: 0.82rem;
+  }
+
+  .cardActions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .cardActions .editBtn,
+  .cardActions .deleteBtn {
+    flex: 1;
+    padding: 0.5rem;
+    font-size: 0.82rem;
+    text-align: center;
+  }
+
+  .noResults {
+    padding: 2rem 1rem;
+  }
 }

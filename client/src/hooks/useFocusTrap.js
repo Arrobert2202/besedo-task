@@ -1,6 +1,13 @@
 import { useEffect, useRef } from 'react';
 
-// All element types that can receive keyboard focus
+/**
+ * Traps keyboard focus within a container element while it is open.
+ * Returns focus to the previously active element upon closing.
+ * 
+ * @param {boolean} isOpen - Whether the focus trap should be active.
+ * @returns {import('react').RefObject<HTMLDivElement>} A ref to attach to the trap container.
+ */
+
 const FOCUSABLE_SELECTORS = [
   'button:not([disabled])',
   '[href]',
@@ -11,51 +18,44 @@ const FOCUSABLE_SELECTORS = [
 ].join(', ');
 
 export function useFocusTrap(isOpen) {
-  const containerRef    = useRef(null);
-  const previousFocusRef = useRef(null); // element that had focus before modal opened
+  const containerRef     = useRef(null);
+  const previousFocusRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) return;
 
-    // Save currently focused element so we can restore it when modal closes
     previousFocusRef.current = document.activeElement;
 
-    // Move focus into the modal on open
     const container = containerRef.current;
     if (!container) return;
 
     const focusable = [...container.querySelectorAll(FOCUSABLE_SELECTORS)];
-    if (focusable.length > 0) focusable[0].focus();
+    focusable[0]?.focus();
 
     function handleTab(e) {
       if (e.key !== 'Tab') return;
 
+      e.preventDefault();
+
       const focusable = [...container.querySelectorAll(FOCUSABLE_SELECTORS)];
-      if (focusable.length === 0) return;
+      if (!focusable.length) return;
 
-      const first = focusable[0];
-      const last  = focusable[focusable.length - 1];
+      const currentIndex = focusable.indexOf(document.activeElement);
 
+      let nextIndex;
       if (e.shiftKey) {
-        // Shift+Tab on first element → wrap to last
-        if (document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        }
+        nextIndex = currentIndex <= 0 ? focusable.length - 1 : currentIndex - 1;
       } else {
-        // Tab on last element → wrap to first
-        if (document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+        nextIndex = currentIndex === focusable.length - 1 ? 0 : currentIndex + 1;
       }
+
+      focusable[nextIndex].focus();
     }
 
     document.addEventListener('keydown', handleTab);
 
     return () => {
       document.removeEventListener('keydown', handleTab);
-      // Restore focus to the element that triggered the modal
       previousFocusRef.current?.focus();
     };
   }, [isOpen]);

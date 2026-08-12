@@ -1,5 +1,15 @@
+import Modal from '../Modal/Modal';
 import styles from './ConfirmDialog.module.css';
 
+/**
+ * A specialized dialog for confirming destructive actions like record deletion.
+ * 
+ * @param {Object} props
+ * @param {Object} props.record - The record object slated for deletion.
+ * @param {Function} props.onConfirm - Callback triggered to finalize deletion.
+ * @param {Function} props.onCancel - Callback to abort the action.
+ * @param {boolean} props.isLoading - Disables buttons while API is pending.
+ */
 export default function ConfirmDialog({ record, onConfirm, onCancel, isLoading }) {
   return (
     <div className={styles.wrapper}>

@@ -66,6 +66,19 @@
   border-top: 1px solid var(--border);
 }
 
+@media (max-width: 640px) {
+  /* Sticky buttons ensure Cancel/Save are always reachable on mobile,
+     even when the native date picker overlays the bottom of the form */
+  .actions {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg-surface);
+    padding: 0.75rem 0 1rem;
+    margin-top: 0.5rem;
+    z-index: 2;
+  }
+}
+
 .cancelBtn,
 .submitBtn {
   padding: 0.625rem 1.25rem;
@@ -111,4 +124,124 @@
 input[type="date"]::-webkit-calendar-picker-indicator {
   filter: invert(0.7);
   cursor: pointer;
+}
+
+/* ── Responsive: Mobile (≤ 640px) ── */
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Custom Select ── */
+.customSelect {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.customSelect.inputError {
+  border-color: var(--danger);
+}
+
+.customSelect:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.customSelect.inputError:focus-within {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.customSelectDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.customSelectTrigger {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.customSelectValue {
+  color: var(--text-primary);
+}
+
+.customSelectPlaceholder {
+  color: var(--text-muted);
+}
+
+.customSelectArrow {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  transition: transform var(--transition);
+  display: inline-block;
+}
+
+.customSelectArrowOpen {
+  transform: rotate(180deg);
+}
+
+.customSelectList {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  z-index: 200;
+  max-height: 200px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 0;
+}
+
+/* Opens the list above the button — used when the dropdown is near the
+   bottom of a scrollable container and would otherwise be clipped. */
+.customSelectListUp {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
+.customSelectOption {
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.customSelectOption:hover {
+  background: var(--bg-hover);
+}
+
+.customSelectOptionSelected {
+  background: rgba(99, 102, 241, 0.15);
+  color: var(--primary);
+}
+
+/* ── Custom Date Picker ── */
+.datePicker {
+  display: grid;
+  grid-template-columns: 80px 1fr 90px;
+  gap: 0.5rem;
 }

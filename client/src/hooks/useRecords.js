@@ -2,13 +2,17 @@ import { useState, useEffect, useCallback } from 'react';
 
 const API_BASE = 'http://localhost:3001/api/records';
 
+/**
+ * Fetches and manages the state of employee records.
+ * Provides a stable refetch function for manual cache invalidation.
+ * 
+ * @returns {{ records: Array<Object>, loading: boolean, error: string|null, refetch: Function }}
+ */
 export function useRecords() {
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState(null);
 
-  // useCallback with empty deps ensures this function reference is stable
-  // across renders — prevents useEffect from re-running unnecessarily
   const fetchRecords = useCallback(async () => {
     try {
       setLoading(true);

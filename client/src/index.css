@@ -66,3 +66,19 @@ body {
 
 .loading-state { color: var(--text-secondary); }
 .error-state   { color: var(--danger); }
+
+.error-banner {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+
+/* ── Responsive: Mobile (≤ 640px) ── */
+@media (max-width: 640px) {
+  .page {
+    padding: 1rem;
+  }
+}
